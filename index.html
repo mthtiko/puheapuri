@@ -27,6 +27,8 @@
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+  <symbol id="i-phrases" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
@@ -44,17 +46,13 @@
       <textarea id="text" rows="2" dir="auto" autocomplete="off"></textarea>
       <div class="actions">
         <button type="button" id="speak" class="primary"><svg><use href="#i-speak"/></svg><span data-t="speak"></span></button>
+        <button type="button" id="togglePhrases" aria-controls="phrasePane"><svg><use id="toggleIcon" href="#i-phrases"/></svg><span id="toggleLabel"></span></button>
         <button type="button" id="stop"><svg><use href="#i-stop"/></svg><span data-t="stop"></span></button>
         <button type="button" id="large"><svg><use href="#i-large"/></svg><span data-t="large"></span></button>
         <button type="button" id="clear"><svg><use href="#i-clear"/></svg><span data-t="clear"></span></button>
       </div>
       <div id="notice" class="notice" role="status" hidden></div>
     </section>
-
-    <div class="switch" id="switch">
-      <button type="button" id="showPhrases" data-t="phrases"></button>
-      <button type="button" id="showKeys" data-t="keyboard"></button>
-    </div>
 
     <section id="phrasePane" class="pane">
       <div id="cats" class="cats"></div>

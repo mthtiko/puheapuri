@@ -330,9 +330,13 @@
   /* Näppäimen painaminen ei vie kohdistusta tekstikentältä. */
   $('keys').addEventListener('mousedown', function (e) { e.preventDefault(); });
 
+  function view() { return document.body.getAttribute('data-view'); }
   function setView(v) {
     document.body.setAttribute('data-view', v);
-    $('showPhrases').setAttribute('aria-pressed', v === 'phrases'); $('showKeys').setAttribute('aria-pressed', v === 'keys');
+    var open = v === 'phrases';
+    $('togglePhrases').setAttribute('aria-expanded', open);
+    $('toggleLabel').textContent = t(open ? 'keyboard' : 'phrases');
+    $('toggleIcon').setAttribute('href', open ? '#i-keys' : '#i-phrases');
   }
 
   /* ---------- Historia ---------- */
@@ -394,7 +398,7 @@
   function applyLook() {
     applyTheme(S.set.theme);
     var root = document.documentElement;
-    root.style.fontSize = S.set.textSize + '%'; root.style.setProperty('--key-h', S.set.keySize + 'px');
+    root.style.fontSize = S.set.textSize + '%'; document.body.setAttribute('data-keys', S.set.keySize);
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim();
     var dev = S.set.layout === 'device';
     document.body.classList.toggle('device', dev);
@@ -404,7 +408,7 @@
     var root = document.documentElement; root.lang = ui(); root.dir = LANGS[ui()].dir;
     all('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
     T.placeholder = t('placeholder');
-    applyLook(); drawCats(); drawPhrases(); drawKeys(); drawSettings();
+    applyLook(); setView(view()); drawCats(); drawPhrases(); drawKeys(); drawSettings();
   }
   function onSet(id, key, fn) {
     $(id).addEventListener('change', function () {
@@ -454,8 +458,8 @@
   $('largeSpeak').onclick = function () { say(largeNow.text, largeNow.lang, { log: false }); };
   $('flip').onclick = function () { $('largeText').classList.toggle('flipped'); };
   $('toastBtn').onclick = function () { $('toast').hidden = true; if (toastFn) toastFn(); };
-  $('showPhrases').onclick = function () { setView('phrases'); };
-  $('showKeys').onclick = function () { setView('keys'); };
+  /* Sama painike avaa lauseet näppäimistön tilalle ja palauttaa näppäimistön. */
+  $('togglePhrases').onclick = function () { setView(view() === 'phrases' ? 'keys' : 'phrases'); };
   $('editMode').onclick = function () { editing = !editing; drawPhrases(); };
   $('addPhrase').onclick = function () { openPhrase(); };
   $('pSave').onclick = savePhrase;
@@ -494,7 +498,7 @@
   loadStore();
   if (!has(LANGS, S.set.ui)) S.set.ui = firstLang();
   if (S.set.kb && !has(KEYS, S.set.kb)) S.set.kb = '';
-  setView('phrases'); drawAll();
+  setView('keys'); drawAll();
   Speech.onVoices(drawVoices); Speech.load();
 
   var installEvent;
