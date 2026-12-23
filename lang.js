@@ -1,6 +1,8 @@
 /* Käyttöliittymän tekstit, valmiit lauseet ja näppäimistöt.
    Uusi kieli: lisää lohko LANGS-olioon ja kirjainrivit KEYS-olioon. Muuta ei tarvita. */
-var CATS = ['quick', 'need', 'pain', 'emergency', 'social', 'repair', 'own'];
+/* Lauseiden tunnus on ryhmä ja järjestysnumero (esim. need.3). Lisää uudet aina ryhmän loppuun,
+   jotta käyttäjän piilottamat ja järjestämät lauseet pysyvät oikeina. */
+var CATS = ['quick', 'words', 'need', 'care', 'pain', 'emergency', 'feel', 'social', 'out', 'repair', 'own'];
 
 var KEYS = {
   fi: ['qwertyuiopå', 'asdfghjklöä', 'zxcvbnm'],
@@ -26,6 +28,7 @@ fi: {
     del: 'Poista', up: 'Siirrä ylemmäs', down: 'Siirrä alemmas', close: 'Sulje', flip: 'Käännä ylösalaisin',
     category: 'Ryhmä', phraseText: 'Sana tai lause',
     quick: 'Pikavastaukset', need: 'Tarpeet', pain: 'Kipu ja vointi', emergency: 'Hätä', social: 'Keskustelu', repair: 'Väärinymmärrys', own: 'Omat',
+    words: 'Pikkusanat', care: 'Koti ja hoiva', feel: 'Tunteet ja seura', out: 'Asiointi',
     space: 'Välilyönti', back: 'Poista merkki', shift: 'Isot kirjaimet', symbols: 'Numerot ja merkit', letters: 'Kirjaimet',
     emNote: 'Tämä sivu puhuu ääneen, mutta ei soita tai lähetä hälytystä.',
     secLook: 'Ulkoasu', secSpeech: 'Kieli ja puhe', secKeys: 'Näppäimistö ja painaminen', secData: 'Tiedot ja asennus',
@@ -55,11 +58,15 @@ fi: {
   },
   p: {
     quick: ['Kyllä.', 'Ei.', 'Ehkä.', 'En tiedä.', 'Kiitos.', 'En voi puhua, mutta kuulen ja ymmärrän.', 'Puhun tämän laitteen avulla.'],
-    need: ['Minulla on jano.', 'Minulla on nälkä.', 'Minun pitää päästä vessaan.', 'Minulla on kylmä.', 'Minulla on kuuma.', 'Auta minua vaihtamaan asentoa.', 'Haluan levätä.'],
-    pain: ['Minulla on kipuja.', 'Kipu on täällä.', 'Kipu pahenee.', 'Minua oksettaa.', 'Minua huimaa.', 'Tarvitsen lääkkeeni.'],
-    emergency: ['Tarvitsen apua heti!', 'Soita 112.', 'En saa henkeä.', 'Tukehdun.', 'Rintaani sattuu.', 'Hae joku tänne.'],
-    social: ['Hei!', 'Mitä kuuluu?', 'Hauska nähdä.', 'Mitä mieltä olet?', 'Ole hyvä.', 'Nähdään pian.'],
-    repair: ['Odota, kirjoitan.', 'En tarkoittanut sitä.', 'Voitko toistaa?', 'En löydä sanaa.', 'Anna minun sanoa loppuun.', 'Kysy kyllä- tai ei-kysymys.'],
+    need: ['Minulla on jano.', 'Minulla on nälkä.', 'Minun pitää päästä vessaan.', 'Minulla on kylmä.', 'Minulla on kuuma.', 'Auta minua vaihtamaan asentoa.', 'Haluan levätä.', 'Saisinko vettä?', 'Saisinko kahvia?', 'Saisinko teetä?', 'Ruoka on liian kuumaa.', 'Olen kylläinen.'],
+    pain: ['Minulla on kipuja.', 'Kipu on täällä.', 'Kipu pahenee.', 'Minua oksettaa.', 'Minua huimaa.', 'Tarvitsen lääkkeeni.', 'Kipu helpottaa.', 'Minua kutittaa.', 'En saa nukuttua.', 'Haluan puhua lääkärin kanssa.'],
+    emergency: ['Tarvitsen apua heti!', 'Soita 112.', 'En saa henkeä.', 'Tukehdun.', 'Rintaani sattuu.', 'Hae joku tänne.', 'Kaaduin.', 'Soita läheiselleni heti.'],
+    social: ['Hei!', 'Mitä kuuluu?', 'Hauska nähdä.', 'Mitä mieltä olet?', 'Eipä kestä.', 'Nähdään pian.', 'Hyvää huomenta.', 'Hyvää yötä.', 'Kerro lisää.', 'Olen samaa mieltä.', 'Olen eri mieltä.'],
+    repair: ['Odota, kirjoitan.', 'En tarkoittanut sitä.', 'Voitko toistaa?', 'En löydä sanaa.', 'Anna minun sanoa loppuun.', 'Kysy kyllä- tai ei-kysymys.', 'Puhuisitko hitaammin?', 'Puhuisitko kovempaa?', 'Anna minulle aikaa vastata.', 'Puhu suoraan minulle.', 'Juuri niin.'],
+    words: ['Hetki.', 'Lisää.', 'Riittää.', 'Lopeta.', 'Tämä.', 'Ei tämä.', 'Hyvä.', 'Huono.', 'Nyt.', 'Myöhemmin.', 'Anteeksi.', 'Kuka?', 'Missä?', 'Milloin?'],
+    care: ['Tarvitsen silmälasini.', 'Tarvitsen kuulolaitteeni.', 'Tarvitsen hammasproteesini.', 'Tarvitsen rollaattorini.', 'Haluaisin peseytyä.', 'Auta minua pukeutumaan.', 'Haluan tehdä tämän itse.', 'Haluan nousta ylös.', 'Haluan mennä sänkyyn.', 'Sytyttäisitkö valon?', 'Sammuttaisitko valon?', 'Haluaisin katsoa televisiota.', 'Soittaisitko läheiselleni?', 'Haluaisin ulos.'],
+    feel: ['Minulla on hyvä olo.', 'Olen iloinen.', 'Olen surullinen.', 'Minua pelottaa.', 'Minua huolestuttaa.', 'Minua suututtaa.', 'Olen väsynyt.', 'Kaipaan seuraa.', 'Haluan olla rauhassa.', 'Istuisitko hetken kanssani?', 'Olet minulle tärkeä.'],
+    out: ['Tarvitsen apua.', 'Paljonko tämä maksaa?', 'Ottaisin tämän.', 'Maksan kortilla.', 'Saisinko kuitin?', 'Missä on vessa?', 'Minulla on ajanvaraus.', 'Minulla on allergia.', 'Kirjoittaisitko sen minulle?', 'Mitä seuraavaksi tapahtuu?', 'Haluaisin tulkin.', 'Haluan mennä kotiin.'],
     own: []
   }
 },
@@ -73,6 +80,7 @@ sv: {
     del: 'Radera', up: 'Flytta upp', down: 'Flytta ner', close: 'Stäng', flip: 'Vänd upp och ner',
     category: 'Grupp', phraseText: 'Ord eller fras',
     quick: 'Snabbsvar', need: 'Behov', pain: 'Smärta och mående', emergency: 'Nödläge', social: 'Samtal', repair: 'Missförstånd', own: 'Egna',
+    words: 'Småord', care: 'Hem och omsorg', feel: 'Känslor och sällskap', out: 'Ärenden',
     space: 'Mellanslag', back: 'Radera tecken', shift: 'Stora bokstäver', symbols: 'Siffror och tecken', letters: 'Bokstäver',
     emNote: 'Sidan talar högt, men ringer inte och skickar inget larm.',
     secLook: 'Utseende', secSpeech: 'Språk och tal', secKeys: 'Tangentbord och tryck', secData: 'Data och installation',
@@ -102,11 +110,15 @@ sv: {
   },
   p: {
     quick: ['Ja.', 'Nej.', 'Kanske.', 'Jag vet inte.', 'Tack.', 'Jag kan inte tala, men jag hör och förstår.', 'Jag talar med hjälp av den här enheten.'],
-    need: ['Jag är törstig.', 'Jag är hungrig.', 'Jag behöver gå på toaletten.', 'Jag fryser.', 'Jag är varm.', 'Hjälp mig att byta ställning.', 'Jag vill vila.'],
-    pain: ['Jag har ont.', 'Det gör ont här.', 'Smärtan blir värre.', 'Jag mår illa.', 'Jag är yr.', 'Jag behöver min medicin.'],
-    emergency: ['Jag behöver hjälp genast!', 'Ring 112.', 'Jag kan inte andas.', 'Jag håller på att kvävas.', 'Jag har ont i bröstet.', 'Hämta någon hit.'],
-    social: ['Hej!', 'Hur mår du?', 'Trevligt att ses.', 'Vad tycker du?', 'Varsågod.', 'Vi ses snart.'],
-    repair: ['Vänta, jag skriver.', 'Jag menade inte så.', 'Kan du upprepa?', 'Jag hittar inte ordet.', 'Låt mig tala till punkt.', 'Ställ en ja- eller nej-fråga.'],
+    need: ['Jag är törstig.', 'Jag är hungrig.', 'Jag behöver gå på toaletten.', 'Jag fryser.', 'Jag är varm.', 'Hjälp mig att byta ställning.', 'Jag vill vila.', 'Kan jag få vatten?', 'Kan jag få kaffe?', 'Kan jag få te?', 'Maten är för varm.', 'Jag är mätt.'],
+    pain: ['Jag har ont.', 'Det gör ont här.', 'Smärtan blir värre.', 'Jag mår illa.', 'Jag är yr.', 'Jag behöver min medicin.', 'Smärtan lättar.', 'Det kliar.', 'Jag kan inte sova.', 'Jag vill prata med läkaren.'],
+    emergency: ['Jag behöver hjälp genast!', 'Ring 112.', 'Jag kan inte andas.', 'Jag håller på att kvävas.', 'Jag har ont i bröstet.', 'Hämta någon hit.', 'Jag föll.', 'Ring min familj genast.'],
+    social: ['Hej!', 'Hur mår du?', 'Trevligt att ses.', 'Vad tycker du?', 'Varsågod.', 'Vi ses snart.', 'God morgon.', 'God natt.', 'Berätta mer.', 'Jag håller med.', 'Jag håller inte med.'],
+    repair: ['Vänta, jag skriver.', 'Jag menade inte så.', 'Kan du upprepa?', 'Jag hittar inte ordet.', 'Låt mig tala till punkt.', 'Ställ en ja- eller nej-fråga.', 'Kan du tala långsammare?', 'Kan du tala högre?', 'Ge mig tid att svara.', 'Tala direkt till mig.', 'Just så.'],
+    words: ['Ett ögonblick.', 'Mer.', 'Det räcker.', 'Sluta.', 'Den här.', 'Inte den här.', 'Bra.', 'Dåligt.', 'Nu.', 'Senare.', 'Förlåt.', 'Vem?', 'Var?', 'När?'],
+    care: ['Jag behöver mina glasögon.', 'Jag behöver min hörapparat.', 'Jag behöver min tandprotes.', 'Jag behöver min rollator.', 'Jag skulle vilja tvätta mig.', 'Hjälp mig att klä på mig.', 'Jag vill göra det här själv.', 'Jag vill stiga upp.', 'Jag vill gå och lägga mig.', 'Kan du tända lampan?', 'Kan du släcka lampan?', 'Jag skulle vilja titta på tv.', 'Kan du ringa min familj?', 'Jag skulle vilja gå ut.'],
+    feel: ['Jag mår bra.', 'Jag är glad.', 'Jag är ledsen.', 'Jag är rädd.', 'Jag är orolig.', 'Jag är arg.', 'Jag är trött.', 'Jag vill ha sällskap.', 'Jag vill vara i fred.', 'Kan du sitta hos mig en stund?', 'Du är viktig för mig.'],
+    out: ['Jag behöver hjälp.', 'Vad kostar det här?', 'Jag tar den här.', 'Jag betalar med kort.', 'Kan jag få ett kvitto?', 'Var finns toaletten?', 'Jag har en bokad tid.', 'Jag har en allergi.', 'Kan du skriva ner det åt mig?', 'Vad händer härnäst?', 'Jag skulle vilja ha en tolk.', 'Jag vill åka hem.'],
     own: []
   }
 },
@@ -120,6 +132,7 @@ en: {
     del: 'Delete', up: 'Move up', down: 'Move down', close: 'Close', flip: 'Turn upside down',
     category: 'Group', phraseText: 'Word or phrase',
     quick: 'Quick replies', need: 'Needs', pain: 'Pain and health', emergency: 'Emergency', social: 'Conversation', repair: 'Misunderstanding', own: 'My own',
+    words: 'Short words', care: 'Home and care', feel: 'Feelings and company', out: 'Out and about',
     space: 'Space', back: 'Delete character', shift: 'Capital letters', symbols: 'Numbers and symbols', letters: 'Letters',
     emNote: 'This page speaks aloud. It does not call anyone or send an alarm.',
     secLook: 'Appearance', secSpeech: 'Language and speech', secKeys: 'Keyboard and touch', secData: 'Data and installation',
@@ -149,11 +162,15 @@ en: {
   },
   p: {
     quick: ['Yes.', 'No.', 'Maybe.', 'I don’t know.', 'Thank you.', 'I can’t speak, but I hear and understand.', 'I use this device to speak.'],
-    need: ['I’m thirsty.', 'I’m hungry.', 'I need the toilet.', 'I’m cold.', 'I’m hot.', 'Help me change position.', 'I want to rest.'],
-    pain: ['I’m in pain.', 'The pain is here.', 'The pain is getting worse.', 'I feel sick.', 'I feel dizzy.', 'I need my medicine.'],
-    emergency: ['I need help now!', 'Call 112.', 'I can’t breathe.', 'I’m choking.', 'My chest hurts.', 'Get someone here.'],
-    social: ['Hello!', 'How are you?', 'Nice to see you.', 'What do you think?', 'You’re welcome.', 'See you soon.'],
-    repair: ['Wait, I’m typing.', 'That’s not what I meant.', 'Can you repeat that?', 'I can’t find the word.', 'Let me finish.', 'Ask me a yes or no question.'],
+    need: ['I’m thirsty.', 'I’m hungry.', 'I need the toilet.', 'I’m cold.', 'I’m hot.', 'Help me change position.', 'I want to rest.', 'Can I have some water?', 'Can I have some coffee?', 'Can I have some tea?', 'The food is too hot.', 'I’m full.'],
+    pain: ['I’m in pain.', 'The pain is here.', 'The pain is getting worse.', 'I feel nauseous.', 'I feel dizzy.', 'I need my medicine.', 'The pain is easing.', 'I’m itchy.', 'I can’t sleep.', 'I want to talk to the doctor.'],
+    emergency: ['I need help now!', 'Call 112.', 'I can’t breathe.', 'I’m choking.', 'My chest hurts.', 'Get someone here.', 'I’ve had a fall.', 'Call my family right now.'],
+    social: ['Hello!', 'How are you?', 'Nice to see you.', 'What do you think?', 'You’re welcome.', 'See you soon.', 'Good morning.', 'Good night.', 'Tell me more.', 'I agree.', 'I disagree.'],
+    repair: ['Wait, I’m typing.', 'That’s not what I meant.', 'Can you repeat that?', 'I can’t find the word.', 'Let me finish.', 'Ask me a yes or no question.', 'Could you speak more slowly?', 'Could you speak louder?', 'Give me time to answer.', 'Please speak to me directly.', 'Exactly.'],
+    words: ['One moment.', 'More.', 'That’s enough.', 'Stop.', 'This one.', 'Not this one.', 'Good.', 'Bad.', 'Now.', 'Later.', 'Sorry.', 'Who?', 'Where?', 'When?'],
+    care: ['I need my glasses.', 'I need my hearing aid.', 'I need my dentures.', 'I need my walker.', 'I’d like to wash.', 'Help me get dressed.', 'I want to do this myself.', 'I want to get up.', 'I want to go to bed.', 'Could you turn the light on?', 'Could you turn the light off?', 'I’d like to watch TV.', 'Could you call my family?', 'I’d like to go outside.'],
+    feel: ['I feel good.', 'I’m happy.', 'I’m sad.', 'I’m scared.', 'I’m worried.', 'I’m angry.', 'I’m tired.', 'I’d like some company.', 'I’d like some time alone.', 'Could you sit with me for a while?', 'You’re important to me.'],
+    out: ['I need some help.', 'How much is this?', 'I’ll take this one.', 'I’ll pay by card.', 'Can I have a receipt?', 'Where is the toilet?', 'I have an appointment.', 'I have an allergy.', 'Could you write it down for me?', 'What happens next?', 'I’d like an interpreter.', 'I want to go home.'],
     own: []
   }
 },
@@ -167,6 +184,7 @@ ru: {
     del: 'Удалить', up: 'Переместить выше', down: 'Переместить ниже', close: 'Закрыть', flip: 'Перевернуть',
     category: 'Группа', phraseText: 'Слово или фраза',
     quick: 'Быстрые ответы', need: 'Потребности', pain: 'Боль и самочувствие', emergency: 'Срочно', social: 'Разговор', repair: 'Недопонимание', own: 'Мои',
+    words: 'Короткие слова', care: 'Дом и уход', feel: 'Чувства и общение', out: 'Вне дома',
     space: 'Пробел', back: 'Удалить символ', shift: 'Заглавные буквы', symbols: 'Цифры и знаки', letters: 'Буквы',
     emNote: 'Страница говорит вслух, но не звонит и не отправляет сигнал тревоги.',
     secLook: 'Внешний вид', secSpeech: 'Язык и речь', secKeys: 'Клавиатура и нажатия', secData: 'Данные и установка',
@@ -196,11 +214,15 @@ ru: {
   },
   p: {
     quick: ['Да.', 'Нет.', 'Может быть.', 'Я не знаю.', 'Спасибо.', 'Я не могу говорить, но слышу и понимаю.', 'Я говорю с помощью этого устройства.'],
-    need: ['Я хочу пить.', 'Я хочу есть.', 'Мне нужно в туалет.', 'Мне холодно.', 'Мне жарко.', 'Помогите мне сменить положение.', 'Я хочу отдохнуть.'],
-    pain: ['Мне больно.', 'Болит здесь.', 'Боль усиливается.', 'Меня тошнит.', 'У меня кружится голова.', 'Мне нужно моё лекарство.'],
-    emergency: ['Мне срочно нужна помощь!', 'Позвоните 112.', 'Мне нечем дышать.', 'Я задыхаюсь.', 'У меня болит в груди.', 'Позовите кого-нибудь.'],
-    social: ['Здравствуйте!', 'Как дела?', 'Приятно вас видеть.', 'Что вы думаете?', 'Пожалуйста.', 'До скорой встречи.'],
-    repair: ['Подождите, я пишу.', 'Я имею в виду другое.', 'Повторите, пожалуйста.', 'Не могу найти слово.', 'Дайте мне договорить.', 'Задайте вопрос, на который можно ответить да или нет.'],
+    need: ['Я хочу пить.', 'Я хочу есть.', 'Мне нужно в туалет.', 'Мне холодно.', 'Мне жарко.', 'Помогите мне сменить положение.', 'Я хочу отдохнуть.', 'Дайте, пожалуйста, воды.', 'Можно мне кофе?', 'Можно мне чаю?', 'Еда слишком горячая.', 'Я больше не хочу есть.'],
+    pain: ['Мне больно.', 'Болит здесь.', 'Боль усиливается.', 'Меня тошнит.', 'У меня кружится голова.', 'Мне нужно моё лекарство.', 'Боль уменьшается.', 'Меня беспокоит зуд.', 'Мне не спится.', 'Я хочу поговорить с врачом.'],
+    emergency: ['Мне срочно нужна помощь!', 'Позвоните по номеру 112.', 'Мне нечем дышать.', 'Я задыхаюсь.', 'У меня болит в груди.', 'Позовите кого-нибудь.', 'Мне нужна помощь после падения.', 'Срочно позвоните моим близким.'],
+    social: ['Здравствуйте!', 'Как дела?', 'Приятно вас видеть.', 'Что вы думаете?', 'Пожалуйста.', 'До скорой встречи.', 'Доброе утро.', 'Спокойной ночи.', 'Расскажите ещё.', 'Я тоже так думаю.', 'Я думаю иначе.'],
+    repair: ['Подождите, я пишу.', 'Я имею в виду другое.', 'Повторите, пожалуйста.', 'Не могу найти слово.', 'Дайте мне договорить.', 'Задайте вопрос, на который можно ответить да или нет.', 'Говорите медленнее, пожалуйста.', 'Говорите громче, пожалуйста.', 'Дайте мне время ответить.', 'Обращайтесь прямо ко мне.', 'Именно так.'],
+    words: ['Минутку.', 'Ещё.', 'Достаточно.', 'Прекратите.', 'Вот это.', 'Не это.', 'Хорошо.', 'Плохо.', 'Сейчас.', 'Позже.', 'Извините.', 'Кто?', 'Где?', 'Когда?'],
+    care: ['Мне нужны мои очки.', 'Мне нужен мой слуховой аппарат.', 'Мне нужны мои зубные протезы.', 'Мне нужны мои ходунки.', 'Я хочу помыться.', 'Помогите мне одеться.', 'Я хочу сделать это без помощи.', 'Я хочу встать.', 'Я хочу лечь в постель.', 'Включите, пожалуйста, свет.', 'Выключите, пожалуйста, свет.', 'Я хочу посмотреть телевизор.', 'Позвоните, пожалуйста, моим близким.', 'Я хочу на улицу.'],
+    feel: ['Мне хорошо.', 'Мне радостно.', 'Мне грустно.', 'Мне страшно.', 'Мне тревожно.', 'Меня это злит.', 'У меня нет сил.', 'Мне хочется побыть с кем-нибудь.', 'Я хочу побыть в покое.', 'Посидите со мной немного, пожалуйста.', 'Ты много для меня значишь.'],
+    out: ['Мне нужна помощь.', 'Сколько это стоит?', 'Я возьму это.', 'Я заплачу картой.', 'Дайте, пожалуйста, чек.', 'Где туалет?', 'У меня запись на приём.', 'У меня аллергия.', 'Напишите это, пожалуйста.', 'Что будет дальше?', 'Мне нужен переводчик.', 'Я хочу домой.'],
     own: []
   }
 },
@@ -214,6 +236,7 @@ uk: {
     del: 'Видалити', up: 'Перемістити вище', down: 'Перемістити нижче', close: 'Закрити', flip: 'Перевернути',
     category: 'Група', phraseText: 'Слово або фраза',
     quick: 'Швидкі відповіді', need: 'Потреби', pain: 'Біль і самопочуття', emergency: 'Терміново', social: 'Розмова', repair: 'Непорозуміння', own: 'Мої',
+    words: 'Короткі слова', care: 'Дім і догляд', feel: 'Почуття і спілкування', out: 'Поза домом',
     space: 'Пробіл', back: 'Видалити символ', shift: 'Великі літери', symbols: 'Цифри та знаки', letters: 'Літери',
     emNote: 'Сторінка говорить уголос, але не телефонує і не надсилає сигнал тривоги.',
     secLook: 'Вигляд', secSpeech: 'Мова та мовлення', secKeys: 'Клавіатура та натискання', secData: 'Дані та встановлення',
@@ -243,11 +266,15 @@ uk: {
   },
   p: {
     quick: ['Так.', 'Ні.', 'Можливо.', 'Я не знаю.', 'Дякую.', 'Я не можу говорити, але чую й розумію.', 'Я говорю за допомогою цього пристрою.'],
-    need: ['Я хочу пити.', 'Я хочу їсти.', 'Мені потрібно в туалет.', 'Мені холодно.', 'Мені жарко.', 'Допоможіть мені змінити положення.', 'Я хочу відпочити.'],
-    pain: ['Мені боляче.', 'Болить тут.', 'Біль посилюється.', 'Мене нудить.', 'У мене паморочиться в голові.', 'Мені потрібні мої ліки.'],
-    emergency: ['Мені терміново потрібна допомога!', 'Зателефонуйте 112.', 'Мені нічим дихати.', 'Я задихаюся.', 'У мене болить у грудях.', 'Покличте когось.'],
-    social: ['Вітаю!', 'Як справи?', 'Приємно вас бачити.', 'Що ви думаєте?', 'Будь ласка.', 'До зустрічі.'],
-    repair: ['Зачекайте, я пишу.', 'Я маю на увазі інше.', 'Повторіть, будь ласка.', 'Не можу знайти слово.', 'Дайте мені договорити.', 'Поставте запитання, на яке можна відповісти так або ні.'],
+    need: ['Я хочу пити.', 'Я хочу їсти.', 'Мені потрібно в туалет.', 'Мені холодно.', 'Мені жарко.', 'Допоможіть мені змінити положення.', 'Я хочу відпочити.', 'Дайте, будь ласка, води.', 'Можна мені кави?', 'Можна мені чаю?', 'Їжа надто гаряча.', 'Я більше не хочу їсти.'],
+    pain: ['Мені боляче.', 'Болить тут.', 'Біль посилюється.', 'Мене нудить.', 'У мене паморочиться в голові.', 'Мені потрібні мої ліки.', 'Біль зменшується.', 'Мене турбує свербіж.', 'Мені не спиться.', 'Я хочу поговорити з лікарем.'],
+    emergency: ['Мені терміново потрібна допомога!', 'Зателефонуйте за номером 112.', 'Мені нічим дихати.', 'Я задихаюся.', 'У мене болить у грудях.', 'Покличте когось.', 'Мені потрібна допомога після падіння.', 'Терміново зателефонуйте моїм близьким.'],
+    social: ['Вітаю!', 'Як справи?', 'Приємно вас бачити.', 'Що ви думаєте?', 'Будь ласка.', 'До зустрічі.', 'Доброго ранку.', 'На добраніч.', 'Розкажіть ще.', 'Я теж так думаю.', 'Я думаю інакше.'],
+    repair: ['Зачекайте, я пишу.', 'Я маю на увазі інше.', 'Повторіть, будь ласка.', 'Не можу знайти слово.', 'Дайте мені договорити.', 'Поставте запитання, на яке можна відповісти так або ні.', 'Говоріть повільніше, будь ласка.', 'Говоріть голосніше, будь ласка.', 'Дайте мені час відповісти.', 'Звертайтеся прямо до мене.', 'Саме так.'],
+    words: ['Хвилинку.', 'Ще.', 'Достатньо.', 'Припиніть.', 'Ось це.', 'Не це.', 'Добре.', 'Погано.', 'Зараз.', 'Пізніше.', 'Вибачте.', 'Хто?', 'Де?', 'Коли?'],
+    care: ['Мені потрібні мої окуляри.', 'Мені потрібен мій слуховий апарат.', 'Мені потрібні мої зубні протези.', 'Мені потрібні мої ходунки.', 'Я хочу помитися.', 'Допоможіть мені одягнутися.', 'Я хочу зробити це без допомоги.', 'Я хочу встати.', 'Я хочу лягти в ліжко.', 'Увімкніть, будь ласка, світло.', 'Вимкніть, будь ласка, світло.', 'Я хочу подивитися телевізор.', 'Зателефонуйте, будь ласка, моїм близьким.', 'Я хочу надвір.'],
+    feel: ['Мені добре.', 'Мені радісно.', 'Мені сумно.', 'Мені страшно.', 'Мені тривожно.', 'Мене це злить.', 'У мене немає сил.', 'Мені хочеться побути з кимось.', 'Я хочу побути в спокої.', 'Посидьте зі мною трохи, будь ласка.', 'Ти багато для мене значиш.'],
+    out: ['Мені потрібна допомога.', 'Скільки це коштує?', 'Я візьму це.', 'Я заплачу карткою.', 'Дайте, будь ласка, чек.', 'Де туалет?', 'У мене запис на прийом.', 'У мене алергія.', 'Напишіть це, будь ласка.', 'Що буде далі?', 'Мені потрібен перекладач.', 'Я хочу додому.'],
     own: []
   }
 },
@@ -261,6 +288,7 @@ ar: {
     del: 'حذف', up: 'نقل للأعلى', down: 'نقل للأسفل', close: 'إغلاق', flip: 'قلب النص',
     category: 'المجموعة', phraseText: 'كلمة أو عبارة',
     quick: 'ردود سريعة', need: 'احتياجات', pain: 'الألم والصحة', emergency: 'طوارئ', social: 'محادثة', repair: 'سوء فهم', own: 'عباراتي',
+    words: 'كلمات قصيرة', care: 'المنزل والرعاية', feel: 'المشاعر والصحبة', out: 'خارج المنزل',
     space: 'مسافة', back: 'حذف حرف', shift: 'أحرف كبيرة', symbols: 'أرقام ورموز', letters: 'حروف',
     emNote: 'هذه الصفحة تتكلم بصوت مسموع، لكنها لا تتصل بأحد ولا ترسل إنذارًا.',
     secLook: 'المظهر', secSpeech: 'اللغة والنطق', secKeys: 'لوحة المفاتيح واللمس', secData: 'البيانات والتثبيت',
@@ -290,11 +318,15 @@ ar: {
   },
   p: {
     quick: ['نعم.', 'لا.', 'ربما.', 'لا أعرف.', 'شكرًا.', 'لا أستطيع الكلام، لكنني أسمع وأفهم.', 'أتكلم بمساعدة هذا الجهاز.'],
-    need: ['أشعر بالعطش.', 'أشعر بالجوع.', 'أحتاج إلى الذهاب إلى الحمام.', 'أشعر بالبرد.', 'أشعر بالحر.', 'ساعدني على تغيير وضعيتي.', 'أريد أن أستريح.'],
-    pain: ['أشعر بألم.', 'الألم هنا.', 'الألم يزداد.', 'أشعر بالغثيان.', 'أشعر بالدوار.', 'أحتاج إلى دوائي.'],
-    emergency: ['أحتاج إلى مساعدة فورًا!', 'اتصل بالرقم 112.', 'لا أستطيع التنفس.', 'أنا أختنق.', 'أشعر بألم في صدري.', 'أحضر شخصًا إلى هنا.'],
-    social: ['مرحبًا!', 'كيف حالك؟', 'سعيد برؤيتك.', 'ما رأيك؟', 'عفوًا.', 'أراك قريبًا.'],
-    repair: ['انتظر، أنا أكتب.', 'لم أقصد ذلك.', 'هل يمكنك أن تعيد؟', 'لا أجد الكلمة.', 'دعني أكمل كلامي.', 'اسألني سؤالًا جوابه نعم أو لا.'],
+    need: ['أشعر بالعطش.', 'أشعر بالجوع.', 'أحتاج إلى الذهاب إلى الحمام.', 'أشعر بالبرد.', 'أشعر بالحر.', 'أحتاج إلى مساعدة في تغيير وضعيتي.', 'أريد أن أستريح.', 'هل يمكنني الحصول على ماء؟', 'هل يمكنني الحصول على قهوة؟', 'هل يمكنني الحصول على شاي؟', 'الطعام ساخن جدًا.', 'لقد شبعت.'],
+    pain: ['أشعر بألم.', 'الألم هنا.', 'الألم يزداد.', 'أشعر بالغثيان.', 'أشعر بالدوار.', 'أحتاج إلى دوائي.', 'الألم يخف.', 'أشعر بحكة.', 'لا أستطيع النوم.', 'أريد أن أتحدث مع الطبيب.'],
+    emergency: ['أحتاج إلى مساعدة فورًا!', 'اتصل بالرقم 112.', 'لا أستطيع التنفس.', 'أنا أختنق.', 'أشعر بألم في صدري.', 'أحضر شخصًا إلى هنا.', 'لقد وقعت.', 'اتصل بعائلتي فورًا.'],
+    social: ['مرحبًا!', 'كيف حالك؟', 'تسعدني رؤيتك.', 'ما رأيك؟', 'عفوًا.', 'أراك قريبًا.', 'صباح الخير.', 'ليلة سعيدة.', 'أريد أن أسمع المزيد.', 'أوافقك الرأي.', 'لا أوافقك الرأي.'],
+    repair: ['لحظة، أنا أكتب.', 'لم أقصد ذلك.', 'هل يمكنك الإعادة؟', 'لا أجد الكلمة.', 'أريد أن أكمل كلامي.', 'اسألني سؤالًا جوابه نعم أو لا.', 'هل يمكنك التحدث ببطء؟', 'هل يمكنك رفع صوتك؟', 'أحتاج إلى وقت للإجابة.', 'أرجو التحدث إليّ مباشرة.', 'بالضبط.'],
+    words: ['لحظة.', 'المزيد.', 'هذا يكفي.', 'توقف.', 'هذا.', 'ليس هذا.', 'جيد.', 'سيئ.', 'الآن.', 'لاحقًا.', 'عذرًا.', 'من؟', 'أين؟', 'متى؟'],
+    care: ['أحتاج إلى نظارتي.', 'أحتاج إلى سماعة الأذن الخاصة بي.', 'أحتاج إلى طقم أسناني.', 'أحتاج إلى مشايتي.', 'أريد أن أغتسل.', 'أحتاج إلى مساعدة في ارتداء ملابسي.', 'أريد أن أفعل هذا بنفسي.', 'أريد أن أنهض.', 'أريد أن أذهب إلى السرير.', 'هل يمكنك إشعال الضوء؟', 'هل يمكنك إطفاء الضوء؟', 'أريد أن أشاهد التلفاز.', 'هل يمكنك الاتصال بعائلتي؟', 'أريد أن أخرج إلى الهواء الطلق.'],
+    feel: ['أشعر أنني بخير.', 'أشعر بالسعادة.', 'أشعر بالحزن.', 'أشعر بالخوف.', 'أشعر بالقلق.', 'أشعر بالغضب.', 'أشعر بالتعب.', 'أرغب في بعض الصحبة.', 'أريد أن أبقى وحدي قليلًا.', 'هل يمكنك الجلوس معي قليلًا؟', 'لك مكانة خاصة عندي.'],
+    out: ['أحتاج إلى مساعدة.', 'كم سعر هذا؟', 'سآخذ هذا.', 'سأدفع بالبطاقة.', 'هل يمكنني الحصول على الإيصال؟', 'أين الحمام؟', 'لدي موعد.', 'لدي حساسية.', 'هل يمكنك كتابة ذلك لي؟', 'ماذا سيحدث بعد ذلك؟', 'أريد مترجمًا.', 'أريد أن أذهب إلى المنزل.'],
     own: []
   }
 }

@@ -117,6 +117,8 @@ textarea { display: block; resize: none; }
 
 .cats { display: flex; flex-wrap: wrap; margin: -4px -4px 6px; }
 .cats button { flex: 1 1 auto; margin: 4px; min-height: 48px; font-size: 1rem; font-size: var(--ph-fs-cat, 1rem); line-height: 1.2; border-radius: 22px; background: transparent; color: var(--text); }
+.cats .current { min-width: 0; overflow-wrap: anywhere; font-size: min(var(--ph-fs-cat, 1rem), 8vw); flex-basis: calc(100% - 8px); background: var(--special-bg); color: var(--special-text); font-weight: 650; border-width: 2px; border-radius: 12px; }
+.cats .current svg { margin-inline-start: .5rem; }
 .cats button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); font-weight: 650; }
 
 .phrases { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 8px; }

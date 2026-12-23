@@ -170,13 +170,24 @@
     return list.map(function (p, i) { var k = ord.indexOf(p.id); return { p: p, k: k < 0 ? 10000 + i : k }; })
       .sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.p; });
   }
+  /* Pienellä näytöllä ryhmät veisivät lauseiden tilan. Siksi näkyy vain valittu ryhmä, ja painallus avaa koko listan. */
+  var small = window.matchMedia ? matchMedia('(max-width: 600px), (max-height: 480px)') : { matches: false }, catsOpen = false;
+  if (small.addEventListener) small.addEventListener('change', function () { drawCats(); });
   function drawCats(focus) {
     var box = $('cats'); empty(box);
+    if (small.matches) {
+      var top = btn('current', t('category') + ': ' + t(cat));
+      top.appendChild(icon(catsOpen ? 'up' : 'down')); top.setAttribute('aria-expanded', catsOpen);
+      top.onclick = function () { catsOpen = !catsOpen; drawCats(true); };
+      box.appendChild(top);
+      if (focus) top.focus({ preventScroll: true });
+      if (!catsOpen) return;
+    }
     CATS.forEach(function (c) {
       var b = btn('', t(c)); b.setAttribute('aria-pressed', c === cat);
-      b.onclick = function () { cat = c; drawCats(true); drawPhrases(); };
+      b.onclick = function () { cat = c; catsOpen = false; drawCats(true); drawPhrases(); };
       box.appendChild(b);
-      if (focus && c === cat) b.focus({ preventScroll: true });
+      if (focus && c === cat && !small.matches) b.focus({ preventScroll: true });
     });
   }
   function phraseButton(p) {
@@ -303,7 +314,7 @@
       }
       S.user.push(n);
     }
-    cat = c;
+    cat = c; catsOpen = false;
     var ok = save();
     closeD($('dPhrase')); drawCats(); drawPhrases(); setView('phrases');
     if (ok) { toast(t('saved')); askPersist(); }

@@ -46,6 +46,27 @@ Lähteet: [Googlen puhekielet](https://support.google.com/accessibility/android/
 
 Lähteet: [Service workerin elinkaari](https://web.dev/articles/service-worker-lifecycle?hl=en), [WebKitin tallennusrajat](https://webkit.org/tracking-prevention/), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
+## 6. Lauseet ja käyttäjäryhmät
+- Valmiita lauseita on 110 kymmenessä ryhmässä. Suomen sanat tarkistettiin Voikolla. Äidinkielinen puhuja ei ole tarkistanut muita kieliä. Tärkeintä on tarkistaa arabia.
+- Lauseet ovat omia muotoiluja. Lähteistä katsottiin, mitä tarpeita ne kattavat.
+
+| Ryhmä | Miksi sivu auttaa | Rajoitus |
+|---|---|---|
+| Vanhukset ja hoiva | Suuret lauseet hoivan arkeen | Laitteen käyttö voi vaatia apua |
+| Afasia | Valmiit lauseet, kun sana ei löydy [1] | Kirjoittaminen on usein myös vaikeaa, kuvat auttaisivat |
+| ALS | Useimmat menettävät puhekyvyn ainakin osittain [2] | Myöhemmin tarvitaan katse- tai kytkinohjaus |
+| Parkinson | Heikko ääni [3] | Vapina: säädä painalluksen kesto |
+| Kurkunpään poisto, tilapäinen äänettömyys | Kirjoittaminen toimii heti leikkauksen jälkeen [4] | |
+| Tehohoito, hengityskone | Asento, kutina, kipu, kyllä ja ei [5] | Heikko lihasvoima |
+| Autismi | Puhe voi kadota kuormituksessa [6] | Pieni tutkimus |
+| Valikoiva puhumattomuus | Voi tukea nuoria ja aikuisia hoidon rinnalla [7] | Ei yksin riitä |
+| CP-vamma | Osa ei pysty puhumaan [8] | Motoriikka: suuret näppäimet |
+| Kehitysvamma, muistisairaus | Lyhyet tutut lauseet [9] [10] | Lukutaidottomalle tarvitaan kuvat, sopii huonosti pitkälle edenneeseen muistisairauteen |
+| Kuurot | Teksti suurena vastapuolelle [11] | Ei korvaa tulkkia |
+| Hammashoito, kielenoppijat | Lyhyet pyynnöt [P] | Ei lähdettä |
+
+Lähteet: [1](https://dyajetwym1cg9.cloudfront.net/assets/files/1820/afasia-esite_web-1.pdf), [2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3096454/), [3](https://www.liikehairio.fi/content/uploads/2023/10/puhumalla-paras-puheopas-2023_netti.pdf), [4](https://cancer.ie/communicating-after-surgery-to-remove-your-larynx), [5](https://pmc.ncbi.nlm.nih.gov/articles/PMC11969292/), [6](https://arxiv.org/html/2507.00202v2), [7](https://www.selectivemutism.org.uk/wp-content/uploads/2025/06/SMiRA-statement-on-SM-Understanding-and-Support-2025.pdf), [8](https://pmc.ncbi.nlm.nih.gov/articles/PMC6986977), [9](https://www.kehitysvammaliitto.fi/tikoteekki/wp-content/uploads/sites/2/2018/08/opas_kommunikoinnin_mahdollisuuksiin_2008.pdf), [10](https://muistiliitto.fi/wp-content/uploads/2025/08/Muistisairaan-kohtaaminen-FI-valmis_saavutettava.pdf), [11](https://kuurojenliitto.fi/wp-content/uploads/2020/02/kuurojen_liitto_julkaisu_150x150mm_web.pdf)
+
 ## Kokeiltava oikeilla laitteilla
 - iPhone, Android ja Windows: kuuluuko suomi, myös lentotilassa ja asennettuna?
 - Ukraina Windowsissa ja arabia iPhonessa
