@@ -521,7 +521,7 @@
   function applyLook() {
     applyTheme(S.set.theme);
     var root = document.documentElement;
-    root.style.fontSize = S.set.textSize + '%'; document.body.setAttribute('data-keys', S.set.keySize);
+    root.style.fontSize = S.set.textSize + '%'; document.body.setAttribute('data-keys', S.set.keySize); document.body.classList.toggle('big', +S.set.textSize >= 150);
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim();
     var dev = S.set.layout === 'device';
     document.body.classList.toggle('device', dev);
