@@ -1,5 +1,7 @@
 # Puheapuri
 
+Avaa sivu: https://mthtiko.github.io/puheapuri/
+
 Verkkosivu henkilöille, jotka eivät pysty puhumaan. Käyttäjä kirjoittaa tai valitsee valmiin lauseen, ja laitteen oma puhesynteesi sanoo sen ääneen.
 
 - Näppäimistö ja valmiit lauseet, joita voi lisätä, muokata, järjestää ja poistaa
