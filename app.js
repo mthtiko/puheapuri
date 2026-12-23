@@ -328,7 +328,9 @@
   }
   function moveCursor(d) {
     var at = Math.max(0, Math.min(T.value.length, (d < 0 ? T.selectionStart : T.selectionEnd) + d));
-    T.focus(); T.selectionStart = T.selectionEnd = at; changed();
+    T.selectionStart = T.selectionEnd = at;
+    T.blur(); T.focus(); /* selain vierittää kohdistimen näkyviin vain kohdistettaessa */
+    changed();
   }
   /* Lyhyt painallus tekstilaatikossa puhuu tekstin. Kohdistin palautetaan paikalleen, jotta kirjoittaminen jatkuu
      oikeasta kohdasta. Pitkä painallus tai raahaus siirtää kohdistinta tai valitsee tekstiä kuten tavallisesti. */
@@ -344,6 +346,13 @@
     if (held > least + 500 || Math.abs(e.clientX - p.x) > 12 || Math.abs(e.clientY - p.y) > 12) return;
     T.setSelectionRange(p.a, p.b);
     if (e.detail < 2 && held >= least) say(T.value);
+  });
+  /* Vieritys pysähtyy aina kokonaiseen riviin, jotta mikään rivi ei jää puoliksi näkyviin. */
+  function lineH() { return parseFloat(getComputedStyle(T).lineHeight); }
+  var snapTimer;
+  T.addEventListener('scroll', function () {
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () { var h = lineH(), to = Math.round(T.scrollTop / h) * h; if (Math.abs(to - T.scrollTop) > 1) T.scrollTop = to; }, 150);
   });
   function changed() {
     if (T.selectionEnd === T.value.length) T.scrollTop = T.scrollHeight;
