@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puheapu</title>
+<meta name="description" content="Kirjoita tai valitse lause, ja laite sanoo sen ääneen. Toimii ilman nettiä ja kirjautumista.">
+<meta name="theme-color" content="#f3f5f8">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-large" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></symbol>
+  <symbol id="i-shift" viewBox="0 0 24 24"><path d="M12 4l8 8h-4v7H8v-7H4z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="top">
+    <button type="button" id="attention"><svg><use href="#i-bell"/></svg><span data-t="attention"></span></button>
+    <span class="grow"></span>
+    <button type="button" id="openHistory"><svg><use href="#i-clock"/></svg><span data-t="history"></span></button>
+    <button type="button" id="openSettings"><svg><use href="#i-set"/></svg><span data-t="settings"></span></button>
+  </header>
+
+  <main>
+    <section class="compose">
+      <label class="sr" for="text" data-t="textLabel"></label>
+      <textarea id="text" rows="2" dir="auto" autocomplete="off"></textarea>
+      <div class="actions">
+        <button type="button" id="speak" class="primary"><svg><use href="#i-speak"/></svg><span data-t="speak"></span></button>
+        <button type="button" id="stop"><svg><use href="#i-stop"/></svg><span data-t="stop"></span></button>
+        <button type="button" id="large"><svg><use href="#i-large"/></svg><span data-t="large"></span></button>
+        <button type="button" id="clear"><svg><use href="#i-clear"/></svg><span data-t="clear"></span></button>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+    </section>
+
+    <div class="switch" id="switch">
+      <button type="button" id="showPhrases" data-t="phrases"></button>
+      <button type="button" id="showKeys" data-t="keyboard"></button>
+    </div>
+
+    <section id="phrasePane" class="pane">
+      <div id="cats" class="cats"></div>
+      <p id="emNote" class="note" data-t="emNote" hidden></p>
+      <div id="phrases" class="phrases"></div>
+      <div class="tools">
+        <button type="button" id="addPhrase"><svg><use href="#i-add"/></svg><span data-t="add"></span></button>
+        <button type="button" id="editMode" aria-pressed="false"><svg><use href="#i-edit"/></svg><span id="editLabel"></span></button>
+      </div>
+    </section>
+
+    <section id="keyPane" class="pane"><div id="keys" class="keys" dir="ltr"></div></section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn"></button></div>
+
+<dialog id="dLarge" class="full" aria-labelledby="largeText">
+  <div id="largeText" dir="auto"></div>
+  <div class="bar">
+    <button type="button" id="largeSpeak" class="primary"><svg><use href="#i-speak"/></svg><span data-t="speak"></span></button>
+    <button type="button" id="flip" data-t="flip"></button>
+    <button type="button" data-close data-t="close"></button>
+  </div>
+</dialog>
+
+<dialog id="dPhrase" aria-labelledby="phraseTitle">
+  <h2 id="phraseTitle"></h2>
+  <label for="pText" data-t="phraseText"></label>
+  <textarea id="pText" rows="3" dir="auto" maxlength="500"></textarea>
+  <label for="pCat" data-t="category"></label>
+  <select id="pCat"></select>
+  <div class="bar">
+    <button type="button" id="pSave" class="primary" data-t="save"></button>
+    <button type="button" data-close data-t="cancel"></button>
+  </div>
+</dialog>
+
+<dialog id="dHistory" aria-labelledby="hTitle">
+  <div class="head"><h2 id="hTitle" data-t="history"></h2><button type="button" data-close data-t="close"></button></div>
+  <p id="noHist" data-t="noHist"></p>
+  <div id="histList" class="phrases"></div>
+  <button type="button" id="clearHist" data-t="clearHist"></button>
+</dialog>
+
+<dialog id="dSettings" aria-labelledby="sTitle">
+  <div class="head"><h2 id="sTitle" data-t="settings"></h2><button type="button" data-close data-t="close"></button></div>
+
+  <h3 data-t="secSpeech"></h3>
+  <div class="fields">
+    <div><label for="uiLang" data-t="uiLang"></label><select id="uiLang"></select></div>
+    <div><label for="speechLang" data-t="speechLang"></label><select id="speechLang"></select></div>
+    <div><label for="voice" data-t="voice"></label><select id="voice"></select></div>
+    <div><label for="rate"><span data-t="speed"></span> <output id="rateOut"></output></label><input type="range" id="rate" min="0.5" max="1.6" step="0.1"></div>
+    <div><label for="pitch"><span data-t="pitch"></span> <output id="pitchOut"></output></label><input type="range" id="pitch" min="0.5" max="1.5" step="0.1"></div>
+  </div>
+  <p id="voiceHelp" class="note" role="status"></p>
+  <div class="bar">
+    <button type="button" id="testVoice" class="primary"><svg><use href="#i-speak"/></svg><span data-t="test"></span></button>
+    <button type="button" id="recheck" data-t="recheck"></button>
+  </div>
+
+  <h3 data-t="secLook"></h3>
+  <div id="themes" class="themes" role="group" aria-label=""></div>
+  <div class="fields">
+    <div><label for="textSize" data-t="textSize"></label><select id="textSize"><option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option><option value="200">200 %</option></select></div>
+  </div>
+
+  <h3 data-t="secKeys"></h3>
+  <div class="fields">
+    <div><label for="layout" data-t="layout"></label><select id="layout"><option value="qwerty" data-t="qwerty"></option><option value="abc" data-t="abc"></option><option value="device" data-t="device"></option></select></div>
+    <div><label for="kbLang" data-t="kbLang"></label><select id="kbLang"></select></div>
+    <div><label for="keySize" data-t="keySize"></label><select id="keySize"><option value="48" data-t="small"></option><option value="60" data-t="medium"></option><option value="76" data-t="big"></option></select></div>
+    <div><label for="tapAct" data-t="tapAct"></label><select id="tapAct"><option value="speak" data-t="tapSpeak"></option><option value="insert" data-t="tapInsert"></option></select></div>
+    <div><label for="hold" data-t="hold"></label><select id="hold"></select></div>
+    <div><label for="repeat" data-t="repeat"></label><select id="repeat"></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="upper"><span data-t="upper"></span></label>
+
+  <h3 data-t="secData"></h3>
+  <p class="note" data-t="privacy"></p>
+  <label class="check"><input type="checkbox" id="keepHist"><span data-t="keepHist"></span></label>
+  <div class="bar">
+    <button type="button" id="export" data-t="exp"></button>
+    <button type="button" id="import" data-t="imp"></button>
+    <button type="button" id="restore" data-t="restore"></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="note" data-t="installHelp"></p>
+  <button type="button" id="install" class="primary" data-t="install" hidden></button>
+</dialog>
+
+<script src="lang.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
