@@ -5,7 +5,7 @@
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
   /* ---------- Tallennus ---------- */
-  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', keyFs: 50, keyFw: 2, tapAct: 'speak', hold: '0', repeat: '0', upper: false, keepHist: true };
+  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', keyFs: 50, keyFw: 2, tapAct: 'speak', hold: '0', repeat: '0', upper: false, tapBox: true, keepHist: true };
   var S = { v: 1, set: {}, user: [], hidden: [], order: {}, hist: [] };
 
   function str(x, max) { return typeof x === 'string' ? x.slice(0, max) : ''; }
@@ -110,6 +110,7 @@
       lang: tagOf(lang), voice: S.set.voices[lang], rate: S.set.rate, pitch: S.set.pitch,
       onstate: function (st) {
         var msg = speechProblem(st);
+        T.classList.toggle('speaking', st === 'speaking');
         if (st === 'no-voice') msg = t('noVoice') + ': ' + langName(lang) + '. ' + osHelp();
         if (opts.onstate) return opts.onstate(msg);
         notice(msg);
@@ -263,6 +264,25 @@
     if (a === b && a > 0) a -= Array.from ? Array.from(v.slice(0, a)).pop().length : 1;
     T.value = v.slice(0, a) + v.slice(b); T.selectionStart = T.selectionEnd = a; changed();
   }
+  function moveCursor(d) {
+    var at = Math.max(0, Math.min(T.value.length, (d < 0 ? T.selectionStart : T.selectionEnd) + d));
+    T.focus(); T.selectionStart = T.selectionEnd = at; changed();
+  }
+  /* Lyhyt painallus tekstilaatikossa puhuu tekstin. Kohdistin palautetaan paikalleen, jotta kirjoittaminen jatkuu
+     oikeasta kohdasta. Pitkä painallus tai raahaus siirtää kohdistinta tai valitsee tekstiä kuten tavallisesti. */
+  var press = null;
+  T.addEventListener(window.PointerEvent ? 'pointerdown' : 'touchstart', function (e) {
+    var p = e.touches ? e.touches[0] : e;
+    press = { at: Date.now(), x: p.clientX, y: p.clientY, a: T.selectionStart, b: T.selectionEnd };
+  });
+  T.addEventListener('click', function (e) {
+    var p = press; press = null;
+    if (!S.set.tapBox || !p || !T.value.trim()) return;
+    var held = Date.now() - p.at, least = +S.set.hold * 1000;
+    if (held > least + 500 || Math.abs(e.clientX - p.x) > 12 || Math.abs(e.clientY - p.y) > 12) return;
+    T.setSelectionRange(p.a, p.b);
+    if (e.detail < 2 && held >= least) say(T.value);
+  });
   function changed() {
     if (T.selectionEnd === T.value.length) T.scrollTop = T.scrollHeight;
     var want = autoShift(); if (shift !== 2 && want !== shift) { shift = want; paintShift(); }
@@ -313,7 +333,9 @@
     }
     var sw = page === '123' ? special('w15', rtl ? 'ابت' : KEYS[kl][0].length && kl !== 'ru' && kl !== 'uk' ? 'ABC' : 'АБВ', t('letters'), function () { page = 'abc'; drawKeys(); })
       : special('w15', '123', t('symbols'), function () { page = '123'; drawKeys(); });
-    row([sw, plainKey(rtl ? '،' : ','), special('w5', t('space'), t('space'), function () { insert(' '); }), plainKey('.'), plainKey(rtl ? '؟' : '?')]);
+    if (page === '123') row([sw, special('', '←', t('curLeft'), function () { moveCursor(rtl ? 1 : -1); }),
+      special('w5', t('space'), t('space'), function () { insert(' '); }), special('', '→', t('curRight'), function () { moveCursor(rtl ? -1 : 1); })]);
+    else row([sw, plainKey(rtl ? '،' : ','), special('w5', t('space'), t('space'), function () { insert(' '); }), plainKey('.'), plainKey(rtl ? '؟' : '?')]);
     paintShift(); fitKeys();
   }
 
@@ -417,7 +439,7 @@
     u.value = ui(); k.value = S.set.kb;
     seconds('hold'); seconds('repeat');
     ['textSize', 'layout', 'keySize', 'tapAct', 'hold', 'repeat', 'rate', 'pitch', 'keyFs', 'keyFw'].forEach(function (id) { $(id).value = S.set[id]; });
-    $('upper').checked = S.set.upper; $('keepHist').checked = S.set.keepHist;
+    $('upper').checked = S.set.upper; $('tapBox').checked = S.set.tapBox; $('keepHist').checked = S.set.keepHist;
     outs(); drawThemes(); drawVoices();
   }
   function outs() { $('rateOut').textContent = Math.round(S.set.rate * 100) + ' %'; $('pitchOut').textContent = Math.round(S.set.pitch * 100) + ' %'; $('keyFsOut').textContent = S.set.keyFs + ' %'; $('keyFwOut').textContent = S.set.keyFw + ' / 5'; }
@@ -475,7 +497,7 @@
 
   /* ---------- Tapahtumat ---------- */
   $('speak').onclick = function () { say(T.value); };
-  $('stop').onclick = function () { Speech.stop(); notice(''); };
+  $('stop').onclick = function () { Speech.stop(); T.classList.remove('speaking'); notice(''); };
   $('large').onclick = function () { showLarge(T.value); };
   $('clear').onclick = function () {
     var old = T.value; if (!old) return;
@@ -522,6 +544,7 @@
   onSet('rate', 'rate', outs); onSet('pitch', 'pitch', outs);
   onSet('textSize', 'textSize', applyLook); onSet('keySize', 'keySize', function () { applyLook(); fitKeys(); });
   onSet('layout', 'layout', function () { applyLook(); drawKeys(); });
+  onSet('tapBox', 'tapBox', function () {});
   onSet('upper', 'upper', drawKeys);
   onSet('tapAct', 'tapAct', function () {}); onSet('hold', 'hold', function () {}); onSet('repeat', 'repeat', function () {});
   onSet('keepHist', 'keepHist', function () { if (!S.set.keepHist) $('clearHist').onclick(); });
