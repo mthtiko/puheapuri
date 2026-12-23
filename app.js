@@ -5,7 +5,7 @@
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
   /* ---------- Tallennus ---------- */
-  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', keyFs: 50, keyFw: 2, tapAct: 'speak', hold: '0', repeat: '0', upper: false, tapBox: true, keepHist: true };
+  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', keyFs: 50, keyFw: 2, phFs: 50, phFw: 2, tapAct: 'speak', hold: '0', repeat: '0', upper: false, tapBox: true, keepHist: true };
   var S = { v: 1, set: {}, user: [], hidden: [], order: {}, hist: [] };
 
   function str(x, max) { return typeof x === 'string' ? x.slice(0, max) : ''; }
@@ -26,6 +26,7 @@
     }
     d = d || {};
     Object.keys(DEF).forEach(function (k) { S.set[k] = d.set && typeof d.set[k] === typeof DEF[k] && d.set[k] !== null ? d.set[k] : DEF[k]; });
+    [['keyFs', 0, 100], ['keyFw', 1, 5], ['phFs', 0, 100], ['phFw', 1, 5]].forEach(function (r) { S.set[r[0]] = Math.min(r[2], Math.max(r[1], S.set[r[0]])); });
     S.user = cleanUser(d.user); S.hidden = cleanIds(d.hidden); S.order = cleanOrder(d.order);
     S.hist = (Array.isArray(d.hist) ? d.hist : []).filter(function (h) { return h && typeof h.text === 'string'; }).slice(0, 50);
   }
@@ -185,7 +186,7 @@
   }
   function drawPhrases() {
     var box = $('phrases'), list = phrasesIn(cat); empty(box);
-    box.className = 'phrases' + (editing ? ' editing' : '');
+    box.className = 'phrases' + (editing ? ' editing' : '') + (list.length ? '' : ' none');
     $('emNote').hidden = cat !== 'emergency';
     $('editLabel').textContent = editing ? t('done') : t('edit');
     $('editMode').setAttribute('aria-pressed', editing);
@@ -202,6 +203,67 @@
       });
       row.appendChild(txt); row.appendChild(tools); box.appendChild(row);
     });
+    fitPhrases();
+  }
+
+  /* Lauseiden koko: 0 % on tavallinen teksti, 100 % suurin koko, jolla tavalliset sanat mahtuvat näytön leveydelle.
+     Koko kasvaa suhteellisin askelin, joten säädin toimii koko matkaltaan kapealla ja leveällä näytöllä. */
+  var phSize = 20;
+  function weightOf(v) { return WEIGHTS[Math.min(5, Math.max(1, Math.round(v))) - 1]; }
+  function measurer(w) {
+    pen = pen || document.createElement('canvas').getContext('2d');
+    pen.font = w[0] + ' 100px ' + getComputedStyle(document.body).fontFamily;
+    return function (s) { return pen.measureText(s).width / 100 + w[1]; };
+  }
+  /* Tekstin pisimmän sanan leveys, kun kirjainkoko on 1. */
+  function widestWord(text, measure) { return Math.max.apply(null, text.split(/\s+/).map(measure)); }
+  function fitPhrases() {
+    var w = weightOf(S.set.phFw), measure = measurer(w), root = document.documentElement, rem = parseFloat(getComputedStyle(root).fontSize);
+    var wide = Math.min(1600, root.clientWidth) - 16, words = [];
+    CATS.forEach(function (c) { LANGS[phraseLang()].p[c].forEach(function (s) { words.push(widestWord(s, measure)); }); });
+    words.sort(function (a, b) { return a - b; });
+    var most = Math.min((wide - 24) / words[Math.floor(words.length * 0.9)], Math.max(48, Math.min(160, window.innerHeight * 0.14))), least = Math.min(rem, most * 0.6);
+    phSize = least * Math.pow(most / least, S.set.phFs / 100);
+    var chips = Math.min(Math.max(rem, Math.min(phSize * 0.55, rem * 1.75, wide * 0.06)), (wide - 12 - rem * 1.7) / Math.max.apply(null, CATS.map(function (c) { return widestWord(t(c), measure); })));
+    root.style.setProperty('--ph-fs', phSize.toFixed(1) + 'px');
+    root.style.setProperty('--ph-fs-cat', chips.toFixed(1) + 'px');
+    root.style.setProperty('--ph-btn', Math.max(48, Math.min(72, phSize * 1.4, (wide - 20) / 4 - 8)).toFixed(0) + 'px');
+    root.style.setProperty('--ph-fw', w[0]);
+    root.style.setProperty('--ph-stroke', w[1] + 'em');
+    fitGrid($('phrases'), measure, true); fitGrid($('histList'), measure);
+    var box = $('phSample'); empty(box); box.setAttribute('aria-label', t('phSample'));
+    var one = el('span', 'phr', LANGS[phraseLang()].p.need[0]); one.dir = 'auto'; box.appendChild(one); fitGrid(box, measure);
+  }
+  /* Valitsee palstojen määrän: ensin sellainen, jolla kaikki mahtuu näkyviin, muuten matalin.
+     Sanoja ei katkaista: jos yksittäinen sana on palstaa leveämpi, vain sen lauseen tekstiä pienennetään. */
+  function fitGrid(box, measure, fill) {
+    var items = Array.prototype.slice.call(box.children), n = items.length, edit = box.classList.contains('editing');
+    if (box.classList.contains('none')) { box.style.gridTemplateColumns = box.style.maxHeight = ''; return; }
+    if (!n || !box.offsetWidth) return;
+    var texts = items.map(function (e) { return edit ? e.firstChild : e; }), need = texts.map(function (e) { return widestWord(e.textContent, measure); });
+    var widest = Math.max.apply(null, need), pad = edit ? 36 : 2 * parseFloat(getComputedStyle(items[0]).paddingLeft) + 4, best = null, free = 0;
+    var width = function (cols) { return (box.clientWidth - (cols - 1) * 8) / cols - pad; };
+    var lay = function (cols) {
+      box.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+      items.forEach(function (e, i) {
+        /* Viimeinen lause täyttää vajaan rivin. */
+        var span = i === n - 1 ? cols - i % cols : 1, room = width(cols) + (span - 1) * (width(cols) + pad + 8);
+        e.style.gridColumnEnd = span > 1 ? 'span ' + span : '';
+        texts[i].style.fontSize = need[i] * phSize > room ? Math.max(14, Math.floor(room / need[i] * 10) / 10) + 'px' : '';
+      });
+    };
+    box.style.flex = 'none'; box.style.maxHeight = '';
+    if (fill) free = window.innerHeight - box.getBoundingClientRect().top - window.pageYOffset - box.nextElementSibling.offsetHeight - 16 + ($('notice').offsetHeight && $('notice').offsetHeight + 8);
+    for (var c = 1; c <= (edit ? 1 : Math.min(6, n)); c++) {
+      if (c > 1 && widest * phSize * 0.9 > width(c)) break;
+      lay(c);
+      var h = box.offsetHeight, rows = Math.ceil(n / c), fits = h <= free, off = Math.abs(Math.log((width(c) + pad) / (free / rows) / 3));
+      if (!best || (fits ? !best.fits || off < best.off : !best.fits && h < best.h)) best = { c: c, h: h, fits: fits, off: off };
+    }
+    if (c - 1 !== best.c) lay(best.c);
+    box.style.flex = '';
+    /* Yksi tai kaksi lausetta ei veny koko ruudun korkuiseksi. */
+    if (fill && !edit && best.fits) box.style.maxHeight = Math.max(best.h, Math.ceil(n / best.c) * window.innerHeight * 0.3) + 'px';
   }
   function act(what, p, i, list) {
     if (what === 'edit') return openPhrase(p);
@@ -346,10 +408,8 @@
   function fitKeys() {
     var kl = kbLang(), first = document.querySelector('#keys .ch'), root = document.documentElement;
     if (first && first.offsetWidth) keyBox = { w: first.offsetWidth, h: first.offsetHeight };
-    var w = WEIGHTS[Math.min(5, Math.max(1, Math.round(S.set.keyFw))) - 1];
-    pen = pen || document.createElement('canvas').getContext('2d');
-    pen.font = w[0] + ' 100px ' + getComputedStyle(document.body).fontFamily;
-    var wide = function (c) { return Math.max(pen.measureText(c).width, pen.measureText(upper(c)).width) / 100 + w[1]; };
+    var w = weightOf(S.set.keyFw), measure = measurer(w);
+    var wide = function (c) { return Math.max(measure(c), measure(upper(c))); };
     var widths = Array.from(KEYS[kl].join('')).map(wide).sort(function (x, y) { return x - y; });
     var room = keyBox.w - 4, most = Math.max(14, Math.min(room / widths[Math.floor(widths.length / 2)], (keyBox.h - 6) * 0.72)), least = Math.min(14, most);
     var size = least + (most - least) * Math.min(100, Math.max(0, S.set.keyFs)) / 100;
@@ -358,13 +418,17 @@
     root.style.setProperty('--key-fs-sp', Math.max(13, Math.min(28, size * 0.6)).toFixed(1) + 'px');
     root.style.setProperty('--key-fw', w[0]);
     root.style.setProperty('--key-stroke', w[1] + 'em');
-    all('#keys .ch').forEach(function (b) { own(b, b.getAttribute('data-ch')); });
+    all('#keys .tap:not(.sp)').forEach(function (b) { own(b, b.getAttribute('data-ch') || b.textContent); });
     var box = $('keySample'), row2 = Array.from(KEYS[kl][1]); empty(box); box.setAttribute('aria-label', t('keySample'));
     row2.slice(0, 2).concat(row2.slice(-1)).forEach(function (c, i) {
       var k = el('span', 'key', i === 0 || S.set.upper ? upper(c) : c); k.style.width = keyBox.w + 'px'; k.style.height = Math.min(110, keyBox.h) + 'px'; box.appendChild(k); own(k, c);
     });
   }
   if (window.ResizeObserver) new ResizeObserver(fitKeys).observe($('keys')); else window.addEventListener('resize', fitKeys);
+  window.addEventListener('resize', fitPhrases);
+  /* Tekstilaatikon tai painikkeiden korkeus muuttaa lauseille jäävää tilaa. */
+  var composeH = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () { var h = document.querySelector('.compose').offsetHeight; if (h !== composeH) { composeH = h; fitPhrases(); } }).observe(document.querySelector('.compose'));
 
   /* Vapina-apu: liian lyhyet ja toistuvat painallukset ohitetaan ennen kuin ne ehtivät näppäimelle. */
   var downAt = 0, lastAt = 0, lastBtn = null;
@@ -386,6 +450,7 @@
     $('togglePhrases').setAttribute('aria-expanded', open);
     $('toggleLabel').textContent = t(open ? 'keyboard' : 'phrases');
     $('toggleIcon').setAttribute('href', open ? '#i-keys' : '#i-phrases');
+    fitPhrases();
   }
 
   /* ---------- Historia ---------- */
@@ -438,11 +503,11 @@
     Object.keys(LANGS).forEach(function (l) { u.appendChild(option(l, LANGS[l].name)); k.appendChild(option(l, LANGS[l].name)); });
     u.value = ui(); k.value = S.set.kb;
     seconds('hold'); seconds('repeat');
-    ['textSize', 'layout', 'keySize', 'tapAct', 'hold', 'repeat', 'rate', 'pitch', 'keyFs', 'keyFw'].forEach(function (id) { $(id).value = S.set[id]; });
+    ['textSize', 'layout', 'keySize', 'tapAct', 'hold', 'repeat', 'rate', 'pitch', 'keyFs', 'keyFw', 'phFs', 'phFw'].forEach(function (id) { $(id).value = S.set[id]; });
     $('upper').checked = S.set.upper; $('tapBox').checked = S.set.tapBox; $('keepHist').checked = S.set.keepHist;
     outs(); drawThemes(); drawVoices();
   }
-  function outs() { $('rateOut').textContent = Math.round(S.set.rate * 100) + ' %'; $('pitchOut').textContent = Math.round(S.set.pitch * 100) + ' %'; $('keyFsOut').textContent = S.set.keyFs + ' %'; $('keyFwOut').textContent = S.set.keyFw + ' / 5'; }
+  function outs() { $('rateOut').textContent = Math.round(S.set.rate * 100) + ' %'; $('pitchOut').textContent = Math.round(S.set.pitch * 100) + ' %'; $('keyFsOut').textContent = S.set.keyFs + ' %'; $('keyFwOut').textContent = S.set.keyFw + ' / 5'; $('phFsOut').textContent = S.set.phFs + ' %'; $('phFwOut').textContent = S.set.phFw + ' / 5'; }
 
   function applyLook() {
     applyTheme(S.set.theme);
@@ -512,9 +577,9 @@
   $('editMode').onclick = function () { editing = !editing; drawPhrases(); };
   $('addPhrase').onclick = function () { openPhrase(); };
   $('pSave').onclick = savePhrase;
-  $('openHistory').onclick = function () { drawHist(); openD($('dHistory')); };
+  $('openHistory').onclick = function () { drawHist(); openD($('dHistory')); fitPhrases(); };
   $('clearHist').onclick = function () { S.hist = []; save(); try { localStorage.removeItem(STORE_KEY + ':prev'); } catch (e) {} drawHist(); };
-  $('openSettings').onclick = function () { Speech.refresh(); drawSettings(); openD($('dSettings')); };
+  $('openSettings').onclick = function () { Speech.refresh(); drawSettings(); openD($('dSettings')); fitPhrases(); };
   $('testVoice').onclick = function () {
     var l = phraseLang() === speechLang() ? speechLang() : null;
     say(l ? LANGS[l].t.testText : '1, 2, 3, 4, 5', speechLang(), { log: false, onstate: function (m) { $('voiceHelp').textContent = m; $('voiceHelp').hidden = !m; } });
@@ -536,14 +601,15 @@
   onSet('speechLang', 'speech', drawAll);
   onSet('kbLang', 'kb', function () { drawKeys(); drawThemes(); });
   $('voice').onchange = function () { S.set.voices[speechLang()] = this.value; save(); };
-  ['keyFs', 'keyFw'].forEach(function (id) {
+  ['keyFs', 'keyFw', 'phFs', 'phFw'].forEach(function (id) {
+    var fit = id.charAt(0) === 'k' ? fitKeys : fitPhrases;
     /* Esimerkki muuttuu jo säädintä liikutettaessa, tallennus tapahtuu vasta lopuksi. */
-    $(id).addEventListener('input', function () { S.set[id] = +$(id).value; outs(); fitKeys(); });
-    onSet(id, id, function () { outs(); fitKeys(); });
+    $(id).addEventListener('input', function () { S.set[id] = +$(id).value; outs(); fit(); });
+    onSet(id, id, function () { outs(); fit(); });
   });
   onSet('rate', 'rate', outs); onSet('pitch', 'pitch', outs);
-  onSet('textSize', 'textSize', applyLook); onSet('keySize', 'keySize', function () { applyLook(); fitKeys(); });
-  onSet('layout', 'layout', function () { applyLook(); drawKeys(); });
+  onSet('textSize', 'textSize', function () { applyLook(); fitPhrases(); }); onSet('keySize', 'keySize', function () { applyLook(); fitKeys(); });
+  onSet('layout', 'layout', function () { applyLook(); drawKeys(); fitPhrases(); });
   onSet('tapBox', 'tapBox', function () {});
   onSet('upper', 'upper', drawKeys);
   onSet('tapAct', 'tapAct', function () {}); onSet('hold', 'hold', function () {}); onSet('repeat', 'repeat', function () {});

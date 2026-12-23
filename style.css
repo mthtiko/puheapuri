@@ -108,28 +108,33 @@ textarea { display: block; resize: none; }
 #emNote { margin: 0 0 8px; }
 
 .cats { display: flex; flex-wrap: wrap; margin: -4px -4px 6px; }
-.cats button { margin: 4px; min-height: 44px; border-radius: 22px; background: transparent; color: var(--text); }
+.cats button { flex: 1 1 auto; margin: 4px; min-height: 48px; font-size: 1rem; font-size: var(--ph-fs-cat, 1rem); line-height: 1.2; border-radius: 22px; background: transparent; color: var(--text); }
 .cats button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent-bg); font-weight: 650; }
 
-.phrases { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); grid-gap: 8px; }
-.phrases > button, .phrase {
-  min-height: 64px; background: var(--key-bg); color: var(--key-text);
-  border: 1px solid var(--key-border); border-radius: 12px; font-size: 1.1rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere;
+.phrases { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 8px; }
+.phrases > button, .phrase, .phr {
+  min-height: 64px; min-width: 0; padding: .4rem .6rem; background: var(--key-bg); color: var(--key-text);
+  border: 1px solid var(--key-border); border-radius: 12px; line-height: 1.2; text-align: center; overflow-wrap: break-word;
+  font-size: 1.4rem; font-size: var(--ph-fs, 1.4rem); font-weight: var(--ph-fw, 600); -webkit-text-stroke: var(--ph-stroke, 0) currentColor;
 }
-.phrases.editing { grid-template-columns: 1fr; }
+.phr { display: flex; align-items: center; justify-content: center; }
+.phrases > p { margin: 8px 4px; font-size: 1.1rem; font-size: var(--ph-fs-cat, 1.1rem); }
+#phrases { flex: 1 0 auto; }
+#phrases.editing, #phrases.none { flex: none; }
 .phrase { display: flex; flex-wrap: wrap; align-items: center; padding: 8px; }
-.phrase p { flex: 1 1 10rem; margin: 4px 8px; text-align: start; }
-.phrase div { display: flex; }
-.phrase button { width: 48px; padding: 0; margin: 0 4px; }
+.phrase p { flex: 1 1 auto; min-width: 0; margin: 4px 8px; text-align: start; }
+.phrase div { display: flex; margin-inline-start: auto; }
+.phrase button { width: 48px; width: var(--ph-btn, 48px); min-height: 48px; min-height: var(--ph-btn, 48px); padding: 0; margin: 0 4px; }
+.phrase svg { width: 24px; width: calc(var(--ph-btn, 48px) / 2); height: 24px; height: calc(var(--ph-btn, 48px) / 2); }
 .phrase .del { background: var(--danger-bg); color: var(--danger-text); }
 .tools { display: flex; flex-wrap: wrap; margin: 6px -4px 0; }
 .tools button { margin: 4px; }
 
 /* Näppäimistö täyttää vapaan tilan. Asetus "Näppäinten koko" määrää rivin vähimmäis- ja enimmäiskorkeuden. */
-body { --key-h: 60px; --key-max: 120px; }
-body[data-keys="48"] { --key-h: 48px; --key-max: 60px; }
-body[data-keys="76"] { --key-h: 76px; --key-max: 200px; }
-#phrasePane { margin-top: 12px; }
+body { --key-h: 60px; --key-max: max(120px, 17vh); }
+body[data-keys="48"] { --key-h: 48px; --key-max: max(60px, 13vh); }
+body[data-keys="76"] { --key-h: 76px; --key-max: none; }
+#phrasePane { flex: 1; display: flex; flex-direction: column; margin-top: 12px; }
 #keyPane { flex: 1; display: flex; flex-direction: column; margin-top: 8px; }
 .keys { flex: 1; display: flex; flex-direction: column; margin: 0 -2px; }
 .row { display: flex; flex: 1 0 var(--key-h); min-height: var(--key-h); max-height: var(--key-max); }
@@ -183,13 +188,13 @@ body[data-view="phrases"] #keyPane, body[data-view="keys"]:not(.device) #phraseP
 
 dialog {
   width: calc(100% - 16px); max-width: 720px; max-height: calc(100vh - 16px); overflow: auto; margin: auto;
-  padding: 16px; border: 1px solid var(--key-border); border-radius: 14px; background: var(--bg); color: var(--text);
+  padding: 16px; border: 1px solid var(--key-border); border-radius: 14px; background: var(--bg); color: var(--text); overflow-wrap: break-word;
 }
 dialog:not([open]) { display: none; }
 dialog.plain { position: fixed; top: 8px; bottom: 8px; left: 8px; right: 8px; z-index: 20; }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
-.head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -16px; margin: -16px -16px 8px; padding: 10px 16px; background: var(--bg); z-index: 1; }
-h2 { margin: 0; font-size: 1.4rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; position: sticky; top: -16px; margin: -16px -16px 8px; padding: 10px 16px; background: var(--bg); z-index: 1; }
+h2 { margin: 0; font-size: 1.4rem; font-size: min(1.4rem, 7vw); }
 h3 { margin: 28px 0 10px; font-size: 1.15rem; }
 dialog label { display: block; margin: 12px 0 4px; font-weight: 600; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); grid-gap: 4px 16px; }
@@ -198,9 +203,12 @@ dialog .check { display: flex; align-items: center; min-height: 48px; font-weigh
 .check input { width: 26px; height: 26px; margin: 0; margin-inline-end: 12px; accent-color: var(--accent-bg); flex: none; }
 .bar { display: flex; flex-wrap: wrap; margin: 12px -4px 0; }
 .bar button { margin: 4px; }
+dialog button, .tools button { max-width: 100%; min-width: 0; }
+dialog .primary { flex-wrap: wrap; padding-left: min(.85rem, 4vw); padding-right: min(.85rem, 4vw); }
+dialog button span, .tools button span { min-width: 0; overflow-wrap: break-word; }
 #histList { margin-bottom: 12px; }
 
-.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); grid-gap: 8px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); grid-gap: 8px; }
 .themes button { flex-direction: column; background: var(--bg); color: var(--text); border: 2px solid var(--key-border); padding: 10px 6px 6px; }
 .themes button[aria-pressed="true"] { outline: 4px solid var(--text); outline-offset: -4px; font-weight: 700; }
 .themes i { display: flex; margin-bottom: 6px; }
