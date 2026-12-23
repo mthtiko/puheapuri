@@ -5,7 +5,7 @@
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
   /* ---------- Tallennus ---------- */
-  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', tapAct: 'speak', hold: '0', repeat: '0', upper: false, keepHist: true };
+  var DEF = { theme: 'auto', ui: '', speech: '', kb: '', voices: {}, rate: 1, pitch: 1, textSize: '100', layout: 'qwerty', keySize: '60', keyFs: 50, keyFw: 2, tapAct: 'speak', hold: '0', repeat: '0', upper: false, keepHist: true };
   var S = { v: 1, set: {}, user: [], hidden: [], order: {}, hist: [] };
 
   function str(x, max) { return typeof x === 'string' ? x.slice(0, max) : ''; }
@@ -314,8 +314,35 @@
     var sw = page === '123' ? special('w15', rtl ? 'ابت' : KEYS[kl][0].length && kl !== 'ru' && kl !== 'uk' ? 'ABC' : 'АБВ', t('letters'), function () { page = 'abc'; drawKeys(); })
       : special('w15', '123', t('symbols'), function () { page = '123'; drawKeys(); });
     row([sw, plainKey(rtl ? '،' : ','), special('w5', t('space'), t('space'), function () { insert(' '); }), plainKey('.'), plainKey(rtl ? '؟' : '?')]);
-    paintShift();
+    paintShift(); fitKeys();
   }
+
+  /* Kirjainten koko lasketaan näppäimen mukaan: 100 % on suurin koko, jossa tavallinen kirjain mahtuu näppäimeen.
+     Leveät kirjaimet, kuten W ja M, pienennetään yksitellen, jotta ne eivät rajoita muiden kokoa.
+     Näin säädin toimii koko matkaltaan sekä kapealla puhelimella että isolla näytöllä. */
+  var WEIGHTS = [[400, 0], [600, 0], [700, 0], [800, 0.015], [800, 0.035]], keyBox = { w: 40, h: 60 }, pen;
+  function fitKeys() {
+    var kl = kbLang(), first = document.querySelector('#keys .ch'), root = document.documentElement;
+    if (first && first.offsetWidth) keyBox = { w: first.offsetWidth, h: first.offsetHeight };
+    var w = WEIGHTS[Math.min(5, Math.max(1, Math.round(S.set.keyFw))) - 1];
+    pen = pen || document.createElement('canvas').getContext('2d');
+    pen.font = w[0] + ' 100px ' + getComputedStyle(document.body).fontFamily;
+    var wide = function (c) { return Math.max(pen.measureText(c).width, pen.measureText(upper(c)).width) / 100 + w[1]; };
+    var widths = Array.from(KEYS[kl].join('')).map(wide).sort(function (x, y) { return x - y; });
+    var room = keyBox.w - 4, most = Math.max(14, Math.min(room / widths[Math.floor(widths.length / 2)], (keyBox.h - 6) * 0.72)), least = Math.min(14, most);
+    var size = least + (most - least) * Math.min(100, Math.max(0, S.set.keyFs)) / 100;
+    var own = function (k, c) { var m = (k.offsetWidth ? k.offsetWidth - 4 : room) / wide(c); k.style.fontSize = m < size ? m.toFixed(1) + 'px' : ''; };
+    root.style.setProperty('--key-fs', size.toFixed(1) + 'px');
+    root.style.setProperty('--key-fs-sp', Math.max(13, Math.min(28, size * 0.6)).toFixed(1) + 'px');
+    root.style.setProperty('--key-fw', w[0]);
+    root.style.setProperty('--key-stroke', w[1] + 'em');
+    all('#keys .ch').forEach(function (b) { own(b, b.getAttribute('data-ch')); });
+    var box = $('keySample'), row2 = Array.from(KEYS[kl][1]); empty(box); box.setAttribute('aria-label', t('keySample'));
+    row2.slice(0, 2).concat(row2.slice(-1)).forEach(function (c, i) {
+      var k = el('span', 'key', i === 0 || S.set.upper ? upper(c) : c); k.style.width = keyBox.w + 'px'; k.style.height = Math.min(110, keyBox.h) + 'px'; box.appendChild(k); own(k, c);
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitKeys).observe($('keys')); else window.addEventListener('resize', fitKeys);
 
   /* Vapina-apu: liian lyhyet ja toistuvat painallukset ohitetaan ennen kuin ne ehtivät näppäimelle. */
   var downAt = 0, lastAt = 0, lastBtn = null;
@@ -389,11 +416,11 @@
     Object.keys(LANGS).forEach(function (l) { u.appendChild(option(l, LANGS[l].name)); k.appendChild(option(l, LANGS[l].name)); });
     u.value = ui(); k.value = S.set.kb;
     seconds('hold'); seconds('repeat');
-    ['textSize', 'layout', 'keySize', 'tapAct', 'hold', 'repeat', 'rate', 'pitch'].forEach(function (id) { $(id).value = S.set[id]; });
+    ['textSize', 'layout', 'keySize', 'tapAct', 'hold', 'repeat', 'rate', 'pitch', 'keyFs', 'keyFw'].forEach(function (id) { $(id).value = S.set[id]; });
     $('upper').checked = S.set.upper; $('keepHist').checked = S.set.keepHist;
     outs(); drawThemes(); drawVoices();
   }
-  function outs() { $('rateOut').textContent = Math.round(S.set.rate * 100) + ' %'; $('pitchOut').textContent = Math.round(S.set.pitch * 100) + ' %'; }
+  function outs() { $('rateOut').textContent = Math.round(S.set.rate * 100) + ' %'; $('pitchOut').textContent = Math.round(S.set.pitch * 100) + ' %'; $('keyFsOut').textContent = S.set.keyFs + ' %'; $('keyFwOut').textContent = S.set.keyFw + ' / 5'; }
 
   function applyLook() {
     applyTheme(S.set.theme);
@@ -487,8 +514,13 @@
   onSet('speechLang', 'speech', drawAll);
   onSet('kbLang', 'kb', function () { drawKeys(); drawThemes(); });
   $('voice').onchange = function () { S.set.voices[speechLang()] = this.value; save(); };
+  ['keyFs', 'keyFw'].forEach(function (id) {
+    /* Esimerkki muuttuu jo säädintä liikutettaessa, tallennus tapahtuu vasta lopuksi. */
+    $(id).addEventListener('input', function () { S.set[id] = +$(id).value; outs(); fitKeys(); });
+    onSet(id, id, function () { outs(); fitKeys(); });
+  });
   onSet('rate', 'rate', outs); onSet('pitch', 'pitch', outs);
-  onSet('textSize', 'textSize', applyLook); onSet('keySize', 'keySize', applyLook);
+  onSet('textSize', 'textSize', applyLook); onSet('keySize', 'keySize', function () { applyLook(); fitKeys(); });
   onSet('layout', 'layout', function () { applyLook(); drawKeys(); });
   onSet('upper', 'upper', drawKeys);
   onSet('tapAct', 'tapAct', function () {}); onSet('hold', 'hold', function () {}); onSet('repeat', 'repeat', function () {});

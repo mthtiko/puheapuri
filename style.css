@@ -91,7 +91,11 @@ textarea, select {
 }
 select { min-height: 48px; }
 textarea { display: block; resize: none; }
-#text { font-size: 1.5rem; line-height: 1.3; min-height: 4.6rem; }
+/* Tekstilaatikko ja sen teksti kasvavat ja pienenevät ikkunan koon, zoomauksen ja tekstin koon mukana. */
+#text {
+  height: 22vh; height: 22dvh; min-height: 5.5rem; max-height: 24rem; line-height: 1.3;
+  font-size: 1.6rem; font-size: clamp(1.6rem, 1rem + 2.6vmin, 3.4rem);
+}
 ::placeholder { color: var(--muted); opacity: 1; }
 
 .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; margin-top: 8px; }
@@ -121,19 +125,27 @@ textarea { display: block; resize: none; }
 .tools button { margin: 4px; }
 
 /* Näppäimistö täyttää vapaan tilan. Asetus "Näppäinten koko" määrää rivin vähimmäis- ja enimmäiskorkeuden. */
-body { --key-h: 60px; --key-max: 120px; --key-font: 1.9rem; }
-body[data-keys="48"] { --key-h: 48px; --key-max: 60px; --key-font: 1.4rem; }
-body[data-keys="76"] { --key-h: 76px; --key-max: 200px; --key-font: 2.5rem; }
+body { --key-h: 60px; --key-max: 120px; }
+body[data-keys="48"] { --key-h: 48px; --key-max: 60px; }
+body[data-keys="76"] { --key-h: 76px; --key-max: 200px; }
 #phrasePane { margin-top: 12px; }
 #keyPane { flex: 1; display: flex; flex-direction: column; margin-top: 8px; }
 .keys { flex: 1; display: flex; flex-direction: column; margin: 0 -2px; }
-.row { display: flex; flex: 1 0 auto; min-height: var(--key-h); max-height: var(--key-max); }
+.row { display: flex; flex: 1 0 var(--key-h); min-height: var(--key-h); max-height: var(--key-max); }
 .row button {
   flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; margin: 2px;
   background: var(--key-bg); color: var(--key-text); border-bottom-width: 3px; border-radius: 8px; overflow: hidden;
-  font-size: 1.4rem; font-size: min(var(--key-font), 6vw);
 }
-.row .sp { background: var(--special-bg); color: var(--special-text); font-size: 1rem; font-size: min(1.15rem, 5vw); }
+.row button, .key {
+  font-size: 1.4rem; font-size: var(--key-fs, 1.4rem); font-weight: var(--key-fw, 600); line-height: 1.1;
+  -webkit-text-stroke: var(--key-stroke, 0) currentColor;
+}
+.sample { display: flex; margin: 8px 0; }
+.key {
+  display: flex; align-items: center; justify-content: center; margin: 2px; overflow: hidden;
+  background: var(--key-bg); color: var(--key-text); border: 1px solid var(--key-border); border-bottom-width: 3px; border-radius: 8px;
+}
+.row .sp { background: var(--special-bg); color: var(--special-text); font-size: 1rem; font-size: var(--key-fs-sp, 1rem); -webkit-text-stroke-width: 0; }
 .row .w15 { flex-grow: 1.5; } .row .w5 { flex-grow: 4; }
 .row .on { background: var(--accent-bg); color: var(--accent-text); }
 .keys.up .ch { text-transform: uppercase; }
@@ -163,7 +175,7 @@ body[data-view="phrases"] #keyPane, body[data-view="keys"]:not(.device) #phraseP
   .device .actions { grid-template-columns: 2fr 1fr 1fr 1fr; }
 }
 @media (max-height: 480px) {
-  #text { min-height: 3.2rem; height: 3.2rem; }
+  #text { min-height: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
   .actions button, #speak { min-height: 48px; }
   body { --key-h: 48px; }
 }

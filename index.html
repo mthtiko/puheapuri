@@ -123,6 +123,11 @@
 
   <h3 data-t="secKeys"></h3>
   <div class="fields">
+    <div><label for="keyFs"><span data-t="keyFs"></span> <output id="keyFsOut"></output></label><input type="range" id="keyFs" min="0" max="100" step="5"></div>
+    <div><label for="keyFw"><span data-t="keyFw"></span> <output id="keyFwOut"></output></label><input type="range" id="keyFw" min="1" max="5" step="1"></div>
+  </div>
+  <div id="keySample" class="sample" dir="ltr" role="img"></div>
+  <div class="fields">
     <div><label for="layout" data-t="layout"></label><select id="layout"><option value="qwerty" data-t="qwerty"></option><option value="abc" data-t="abc"></option><option value="device" data-t="device"></option></select></div>
     <div><label for="kbLang" data-t="kbLang"></label><select id="kbLang"></select></div>
     <div><label for="keySize" data-t="keySize"></label><select id="keySize"><option value="48" data-t="small"></option><option value="60" data-t="medium"></option><option value="76" data-t="big"></option></select></div>
