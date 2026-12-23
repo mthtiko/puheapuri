@@ -1,4 +1,4 @@
-# Puheapu
+# Puheapuri
 
 Verkkosivu henkilöille, jotka eivät pysty puhumaan. Käyttäjä kirjoittaa tai valitsee valmiin lauseen, ja laitteen oma puhesynteesi sanoo sen ääneen.
 

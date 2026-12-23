@@ -414,9 +414,9 @@
 
   /* ---------- Vienti ja tuonti ---------- */
   function exportFile() {
-    var data = JSON.stringify({ app: 'puheapu', v: 1, user: S.user, hidden: S.hidden, order: S.order }, null, 1);
+    var data = JSON.stringify({ app: 'puheapuri', v: 1, user: S.user, hidden: S.hidden, order: S.order }, null, 1);
     var a = el('a'), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    a.href = url; a.download = 'puheapu-lauseet.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    a.href = url; a.download = 'puheapuri-lauseet.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
   function importFile(f) {
@@ -427,7 +427,7 @@
     r.onload = function () {
       var d;
       try { d = JSON.parse(r.result); } catch (e) {}
-      if (!d || d.app !== 'puheapu' || !Array.isArray(d.user)) return toast(t('impBad'));
+      if (!d || d.app !== 'puheapuri' || !Array.isArray(d.user)) return toast(t('impBad'));
       var before = JSON.stringify([S.user, S.hidden, S.order]);
       /* Tuonti yhdistää: laitteella jo olevat lauseet säilyvät. */
       cleanUser(d.user).forEach(function (p) {

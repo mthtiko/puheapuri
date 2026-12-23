@@ -1,5 +1,5 @@
 /* Nosta versionumeroa aina, kun jokin tiedosto muuttuu. */
-var PREFIX = 'puheapu-', CACHE = PREFIX + '1';
+var PREFIX = 'puheapuri-', CACHE = PREFIX + '2';
 var FILES = ['./', './index.html', './style.css', './theme.js', './lang.js', './speech.js', './app.js', './manifest.webmanifest', './icons/180.png', './icons/192.png', './icons/512.png', './icons/maskable.png'];
 
 self.addEventListener('install', function (e) {

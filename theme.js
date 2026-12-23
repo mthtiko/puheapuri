@@ -1,5 +1,5 @@
 /* Ladataan ennen tyylejä, jotta väärä teema ei välähdä. */
-var STORE_KEY = 'puheapu:v1';
+var STORE_KEY = 'puheapuri:v1';
 var THEMES = ['light', 'dark', 'contrast', 'calm', 'forest', 'berry'];
 function applyTheme(choice) {
   var m = function (q) { return window.matchMedia && matchMedia(q).matches; };

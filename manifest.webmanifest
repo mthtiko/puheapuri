@@ -1,6 +1,6 @@
 {
-  "name": "Puheapu",
-  "short_name": "Puheapu",
+  "name": "Puheapuri",
+  "short_name": "Puheapuri",
   "description": "Kirjoita tai valitse lause, ja laite sanoo sen ääneen.",
   "lang": "fi",
   "start_url": "./",
